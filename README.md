@@ -150,7 +150,7 @@ console.log(`suit = ${decryptedCard.suit}, rank = ${decryptedCard.rank}`);
 
 This toolkit powers [mental-texas-holdem], a peer-to-peer, serverless Texas Hold’em game played in-browser via WebRTC. The toolkit handles deck shuffling, encryption, fairness, and draw mechanics, while [PeerJS] is leveraged as the network layer which establishes connections for both public and private events without a central game server.
 
-![screenshot](https://github.com/predatorray/mental-texas-holdem/blob/assets/screenshot.png?raw=true)
+![screenshot](https://github.com/predatorray/mental-texas-holdem/blob/master/docs/screenshots/table.png?raw=true)
 
 ## 📚 Full API Reference
 
