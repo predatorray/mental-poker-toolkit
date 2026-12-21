@@ -1,4 +1,4 @@
-import { gcd, modInv, modPow, prime } from 'bigint-crypto-utils';
+import { gcd, modInv, modPow, prime, randBits } from 'bigint-crypto-utils';
 
 /**
  * Public key of SRA key exchange object
@@ -30,14 +30,28 @@ export class PublicKey {
 
   /**
    * Generates `E` such that `gcd(E, Phi)` is 1.
+   *
+   * `E` is a random odd number of the given size that is coprime to `Phi` (it does not need to be
+   * prime), so generating many keys on the same primes is fast.
+   *
    * @param bits - E size in bits
    * @returns the number E (asynchrously)
    */
   async generateE(bits: number): Promise<bigint> {
-    while (true) {
-      const e = await prime(bits);
-      if (gcd(e, this.phi) === 1n) {
-        return e;
+    const size = Math.max(bits, 2);
+    for (;;) {
+      // random odd number with the top bit set, i.e. exactly `size` bits
+      const e = (await randBits(size, true)).reduce(
+        (acc, byte) => (acc << BigInt(8)) | BigInt(byte),
+        BigInt(0)
+      );
+      const candidate = e % (BigInt(1) << BigInt(size)) | BigInt(1);
+      // e ≡ 1 (mod Phi) would make encryption the identity
+      if (
+        gcd(candidate, this.phi) === BigInt(1) &&
+        candidate % this.phi !== BigInt(1)
+      ) {
+        return candidate;
       }
     }
   }
