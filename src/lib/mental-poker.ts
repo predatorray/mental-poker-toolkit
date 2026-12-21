@@ -3,7 +3,7 @@ import {
   PublicKey,
   ShamirRivestAdleman,
 } from './sra';
-import { generateRandomInt } from './util';
+import { secureRandomIndex, seededRandomIndex } from './util';
 
 /**
  * Deck of cards that are encoded in bigint.
@@ -53,12 +53,18 @@ export class EncodedDeck {
   }
 
   /**
-   * Shuffles the deck randomly (Fisher–Yates shuffle)
+   * Shuffles the deck in place with a uniform Fisher–Yates shuffle.
+   *
+   * Every swap draws a fresh, cryptographically secure random index, so every permutation of the
+   * deck is equally likely.
+   *
+   * @param seed - optional seed for a reproducible (NOT secure) shuffle, e.g. in tests
    */
   shuffle(seed?: number) {
-    seed = seed ?? generateRandomInt();
-    for (let i = 0; i < this.cards.length - 1; ++i) {
-      const j = i + (seed % (this.cards.length - i));
+    const randomIndex =
+      seed === undefined ? secureRandomIndex : seededRandomIndex(seed);
+    for (let i = this.cards.length - 1; i > 0; --i) {
+      const j = randomIndex(i + 1);
       if (i !== j) {
         const tmp = this.cards[i];
         this.cards[i] = this.cards[j];
